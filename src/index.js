@@ -142,12 +142,14 @@ const applyRules = (...params) => {
 }
 
 
-export default function readwritePlugin(modelSchema, { rules, options: opts }) {
+export default function readwritePlugin(modelSchema, { rules, options: opts = {} } = {}) {
   if (rules) {
     applyRules(rules, modelSchema)
   }
 
-  const pluginOptions = Object.assign({}, DEFAULT_OPTIONS, opts)
+  const pluginOptions = Object.assign({}, DEFAULT_OPTIONS, opts, {
+    defaults: Object.assign({}, DEFAULT_OPTIONS.defaults, opts.defaults),
+  })
 
   /**
    * Return function to

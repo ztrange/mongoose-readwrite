@@ -230,3 +230,43 @@ test('redact non readable properties with default readable false', () => {
     number: expect.anything(),
   })
 })
+
+const NoteSchema = mongoose.Schema({
+  title: String,
+  body: String,
+})
+NoteSchema.plugin(protect, {
+  options: {
+    defaults: {
+      readable: false,
+    },
+  },
+  rules: {
+    title: { readable: true },
+  },
+})
+const Note = mongoose.model('Note', NoteSchema)
+
+test('setting one default keeps the other default', () => {
+  const filter = Note.getInputFilter()
+
+  expect(filter({ title: 'todo', body: 'milk' })).toEqual({
+    title: 'todo',
+    body: 'milk',
+  })
+
+  const obj = new Note({ title: 'todo', body: 'milk' }).redact()
+
+  expect(obj.title).toBe('todo')
+  expect(obj.body).toBeUndefined()
+})
+
+test('plugin works without a rules/options argument', () => {
+  const TagSchema = mongoose.Schema({ label: String })
+
+  expect(() => TagSchema.plugin(protect)).not.toThrow()
+
+  const Tag = mongoose.model('Tag', TagSchema)
+
+  expect(Tag.getInputFilter()({ _id: 'x', label: 'red' })).toEqual({ label: 'red' })
+})
